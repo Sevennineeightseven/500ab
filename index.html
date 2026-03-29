@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>500 ab</title>
+  <style>
+    :root{
+      --bg1:#101522;
+      --bg2:#18253b;
+      --panel:#0f1726cc;
+      --card:#1d2a42;
+      --gold:#f2c14e;
+      --accent:#6ee7b7;
+      --danger:#ff7a7a;
+      --text:#f5f7fb;
+      --muted:#b7c1d6;
+      --shadow:0 18px 50px rgba(0,0,0,.35);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, #25385f 0%, transparent 35%),
+        radial-gradient(circle at top right, #183f3a 0%, transparent 22%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:24px;
+    }
+    .panel{
+      background:var(--panel);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(8px);
+      overflow:hidden;
+    }
+    header{
+      padding:26px 26px 14px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(28px, 4vw, 42px);
+      line-height:1.05;
+      letter-spacing:.4px;
+    }
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.45;
+    }
+
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      align-items:center;
+      padding:20px 26px 8px;
+    }
+
+    button{
+      -webkit-appearance:none;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      border-radius:16px;
+      padding:15px 22px;
+      font-size:17px;
+      font-weight:700;
+      transition:transform .15s ease, opacity .15s ease, box-shadow .15s ease;
+      box-shadow:0 10px 24px rgba(0,0,0,.22);
+    }
+    button:hover{ transform:translateY(-1px); }
+    button:active{ transform:translateY(1px) scale(.99); }
+    button:disabled{
+      cursor:not-allowed;
+      opacity:.5;
+      transform:none;
+    }
+    .primary{
+      background:linear-gradient(180deg, #ffd56b, #f0b620);
+      color:#241900;
+    }
+    .secondary{
+      background:#2a3b5d;
+      color:var(--text);
+    }
+    .hint{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .dice-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(180px, 1fr));
+      gap:18px;
+      padding:18px 26px 26px;
+    }
+    .die-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius);
+      padding:16px;
+      min-height:275px;
+      position:relative;
+      overflow:hidden;
+    }
+    .die-card.special{
+      outline:2px solid rgba(110,231,183,.35);
+      box-shadow:0 0 0 6px rgba(110,231,183,.07) inset;
+    }
+    .die-title{
+      font-size:15px;
+      color:var(--muted);
+      margin-bottom:12px;
+      letter-spacing:.2px;
+    }
+    .die-window{
+      height:138px;
+      border-radius:18px;
+      background:linear-gradient(180deg, #101827, #1a2740);
+      border:1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:12px;
+      position:relative;
+      overflow:hidden;
+    }
+    .die-face{
+      font-size:44px;
+      font-weight:800;
+      line-height:1.05;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition:transform .15s ease, opacity .15s ease;
+      min-height:100%;
+      width:100%;
+      word-break:break-word;
+    }
+    .die-face .small{
+      font-size:16px;
+      font-weight:700;
+      color:var(--muted);
+      line-height:1.25;
+    }
+    .face-icon{
+      font-size:54px;
+      line-height:1;
+    }
+    .flying-dots-icon{
+      width:82px;
+      height:82px;
+      border-radius:16px;
+      border:4px solid rgba(255,255,255,.95);
+      position:relative;
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      box-shadow:inset 0 0 0 6px rgba(255,255,255,.05);
+      transform:rotate(-8deg);
+      animation:flyingCube 1.6s ease-in-out infinite;
+    }
+    .flying-dots-icon span{
+      position:absolute;
+      width:11px;
+      height:11px;
+      border-radius:50%;
+      background:#fff;
+      box-shadow:0 0 10px rgba(255,255,255,.35);
+      animation:dotPulse 1.3s ease-in-out infinite;
+    }
+    .flying-dots-icon span:nth-child(1){ top:14px; left:14px; animation-delay:0s; }
+    .flying-dots-icon span:nth-child(2){ top:14px; right:14px; animation-delay:.15s; }
+    .flying-dots-icon span:nth-child(3){ top:35px; left:35px; animation-delay:.3s; }
+    .flying-dots-icon span:nth-child(4){ bottom:14px; left:14px; animation-delay:.45s; }
+    .flying-dots-icon span:nth-child(5){ bottom:14px; right:14px; animation-delay:.6s; }
+    @keyframes flyingCube{
+      0%{ transform:translateX(0) translateY(0) rotate(-8deg); }
+      50%{ transform:translateX(6px) translateY(-4px) rotate(-2deg); }
+      100%{ transform:translateX(0) translateY(0) rotate(-8deg); }
+    }
+    @keyframes dotPulse{
+      0%,100%{ transform:scale(1); opacity:1; }
+      50%{ transform:scale(1.2); opacity:.75; }
+    }
+    .dotted-icon{
+      width:72px;
+      height:72px;
+      border-radius:14px;
+      border:4px solid rgba(255,255,255,.95);
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:6px;
+      padding:8px;
+      background:rgba(255,255,255,.02);
+    }
+    .dotted-icon span{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:#fff;
+      align-self:center;
+      justify-self:center;
+    }
+    .die-status{
+      margin-top:12px;
+      font-size:14px;
+      color:var(--muted);
+      min-height:0;
+      line-height:1.35;
+    }
+    .dice-grid .die-status{
+      display:none;
+    }
+    .tag{
+      display:inline-block;
+      margin-top:10px;
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.25px;
+      background:rgba(255,255,255,.08);
+      color:var(--text);
+    }
+    .tag, .tag.hidden{ display:none !important; }
+
+    .spinning .die-window::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), transparent 15%, transparent 85%, rgba(255,255,255,.08)),
+        repeating-linear-gradient(
+          180deg,
+          rgba(255,255,255,.04) 0 12px,
+          rgba(255,255,255,.01) 12px 24px
+        );
+      animation:shine .42s linear infinite;
+      pointer-events:none;
+    }
+    .spinning .die-face{
+      animation:slot .15s linear infinite;
+      opacity:.95;
+    }
+    @keyframes slot{
+      0%{ transform:translateY(-8px) scale(.98); }
+      50%{ transform:translateY(8px) scale(1.02); }
+      100%{ transform:translateY(-8px) scale(.98); }
+    }
+    @keyframes shine{
+      from{ transform:translateY(-30px); }
+      to{ transform:translateY(30px); }
+    }
+
+    .results{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(140px, 1fr));
+      gap:14px;
+      padding:0 26px 26px;
+    }
+    .result-box{
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      padding:16px;
+    }
+    .result-label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .result-value{
+      font-size:28px;
+      font-weight:800;
+      line-height:1.1;
+    }
+    .good{ color:var(--accent); }
+    .bad{ color:var(--danger); }
+
+    .log{
+      margin:0 26px 26px;
+      background:rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      padding:16px 18px;
+    }
+    .log h2{
+      font-size:18px;
+      margin:0 0 10px;
+    }
+    .log p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .legend{
+      padding:0 26px 26px;
+    }
+    .legend h2{
+      font-size:18px;
+      margin:0 0 12px;
+    }
+    .legend-grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(240px, 1fr));
+      gap:14px;
+    }
+    .legend-item{
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      padding:14px 16px;
+      line-height:1.45;
+      color:var(--muted);
+    }
+    .legend-item strong{ color:var(--text); }
+
+    
+    .party-zone{
+      padding:0 26px 26px;
+      display:none;
+      pointer-events:none;
+      opacity:0;
+    }
+    .party-zone.show{
+      display:flex;
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      background:
+        radial-gradient(circle at center, rgba(24,37,59,.96) 0%, rgba(16,21,34,.98) 70%);
+      pointer-events:auto;
+      opacity:1;
+    }
+    .party-zone.show .party-card{
+      width:min(520px, 92vw);
+      min-height:auto;
+      box-shadow:0 18px 50px rgba(0,0,0,.45);
+    }
+    .party-only-hidden{
+      display:none !important;
+    }
+    .party-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius);
+      padding:16px;
+      min-height:180px;
+    }
+    .bottle-stage{
+      height:120px;
+      border-radius:18px;
+      background:linear-gradient(180deg, #101827, #1a2740);
+      border:1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      position:relative;
+    }
+    .bottle{
+      font-size:72px;
+      line-height:1;
+      display:inline-block;
+      transform:rotate(0deg);
+      transform-origin:50% 50%;
+      user-select:none;
+      will-change: transform;
+    }
+    .bottle.spinning{
+      filter:drop-shadow(0 0 18px rgba(255,255,255,.18));
+      animation:bottleSpin .22s linear infinite;
+    }
+    @keyframes bottleSpin{
+      from{ transform:rotate(0deg); }
+      to{ transform:rotate(360deg); }
+    }
+      to{ transform:rotate(1080deg); }
+    }
+    .is-hidden{
+      display:none !important;
+    }
+@media (max-width: 980px){
+      .dice-grid{ grid-template-columns:repeat(2, minmax(180px, 1fr)); }
+      .results{ grid-template-columns:repeat(2, minmax(140px, 1fr)); }
+      .legend-grid{ grid-template-columns:1fr; }
+    }
+    @media (max-width: 640px){
+      .wrap{ padding:14px; }
+      .controls, header, .dice-grid, .results, .legend{ padding-left:16px; padding-right:16px; }
+      .log{ margin-left:16px; margin-right:16px; }
+      .dice-grid{ grid-template-columns:1fr; }
+      .results{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <header id="gameHeader">
+        <h1>500 ab</h1>
+        
+      </header>
+
+      <div class="controls" id="gameControls">
+        <button id="startBtn" class="primary">🎰 Start</button>
+        <button id="rerollBtn" class="secondary" disabled>🔁 Bonus-Neuwurf</button>
+        <button id="rerollDamageBtn" class="secondary" disabled>🎲 Würfel 1 neu</button>
+        <button id="rerollMultiplierBtn" class="secondary" disabled>🎲 Würfel 2 neu</button>
+        <button id="partyBtn" class="secondary">🍾 Party</button>
+        <span class="hint">Hinweis: Beim Symbol „Ein Würfel neu würfeln“ darfst du Würfel 1 oder Würfel 2 erneut drehen.</span>
+      </div>
+
+      <section class="dice-grid" id="gameDiceSection">
+        <article class="die-card" id="card-damage">
+          <div class="die-title">1. Würfel · Schadenswürfel</div>
+          <div class="die-window">
+            <div class="die-face" id="face-damage">?</div>
+          </div>
+          <div class="die-status" id="status-damage"></div>
+          <div class="tag" id="tag-damage">Standardwürfel</div>
+        </article>
+
+        <article class="die-card" id="card-multiplier">
+          <div class="die-title">2. Würfel · Multiplikationswürfel</div>
+          <div class="die-window">
+            <div class="die-face" id="face-multiplier">?</div>
+          </div>
+          <div class="die-status" id="status-multiplier"></div>
+          <div class="tag" id="tag-multiplier">Standardwürfel</div>
+        </article>
+
+        <article class="die-card" id="card-action">
+          <div class="die-title">3. Würfel · Aktionswürfel</div>
+          <div class="die-window">
+            <div class="die-face" id="face-action">?</div>
+          </div>
+          <div class="die-status" id="status-action"></div>
+          <div class="tag" id="tag-action">Standardwürfel</div>
+        </article>
+
+        <article class="die-card special" id="card-bonus">
+          <div class="die-title">4. Würfel · Zusatzwürfel</div>
+          <div class="die-window">
+            <div class="die-face" id="face-bonus">—</div>
+          </div>
+          <div class="die-status" id="status-bonus">Wird nur bei fliegenden Punktewürfel mit 5 Punkten aktiviert.</div>
+          <div class="tag hidden" id="tag-bonus">Sonderwürfel aktiv</div>
+        </article>
+      </section>
+
+      <section class="party-zone" id="partyZone">
+        <article class="party-card">
+          <div class="die-title">Party-Flasche</div>
+          <div class="bottle-stage">
+            <div class="bottle" id="partyBottle" aria-label="Flasche">🍾</div>
+          </div>
+          <div class="die-status" id="partyStatus">Drücke auf „Party“, damit sich die Flasche dreht und zufällig stehen bleibt.</div>
+        </article>
+      </section>
+
+      <section class="results" id="gameResultsSection">
+        <div class="result-box">
+          <div class="result-label">Schaden</div>
+          <div class="result-value" id="result-damage">—</div>
+        </div>
+        <div class="result-box">
+          <div class="result-label">Multiplikator</div>
+          <div class="result-value" id="result-multiplier">—</div>
+        </div>
+        <div class="result-box">
+          <div class="result-label">Endergebnis</div>
+          <div class="result-value" id="result-total">—</div>
+        </div>
+        <div class="result-box">
+          <div class="result-label">Heilung aus Zusatzwürfel</div>
+          <div class="result-value good" id="result-heal">—</div>
+        </div>
+      </section>
+
+      <section class="legend" id="gameLegendSection">
+        <h2>Spielregeln</h2>
+<p>Jede Person hat 500 "Leben". Das Ziel ist es, die "Leben" der anderen auf Null zu reduzieren. Mit meinem erwürfelten Endergebnis schädige ich eine andere Person meiner Wahl. Ab 4 Personen muss zur Personenauswahl der "Party-Button" gedrückt werden. Die sich drehende Flasche dient somit als Glücksrad.</p>
+<h2>Aktionssymbole</h2>
+        <div class="legend-grid">
+          <div class="legend-item"><strong>⚔️ 2x</strong><br>Verdoppelt den Gesamtschaden.</div>
+          <div class="legend-item"><strong>🛡️ +10</strong><br>Bist du wieder mit Würfeln dran bist, kannst du einen auf dich gerichteten Schaden mit 10 Punkten reduzieren. Die Punkte verfallen, sobald du wieder mit Würfeln an der Reihe bist oder du vorher von einem Gegner angegriffen wurdest.</div>
+          <div class="legend-item"><strong>Ein Würfel neu würfeln</strong><br>Der Spieler darf wählen, ob Würfel 1 oder Würfel 2 noch einmal gewürfelt werden soll.</div>
+          <div class="legend-item"><strong>Zusatzwürfel gewürfelt</strong><br>Der fliegende Punktewürfel aktiviert automatisch den 4. Würfel mit Heilpunkten.</div>
+          <div class="legend-item"><strong>🔁 Neu würfeln</strong><br>Aktiviert den Bonus-Neuwurf-Knopf für einen weiteren Durchgang.</div>
+          <div class="legend-item"><strong>Ø beim Multiplikationswürfel</strong><br>Du musst aussetzen!</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const damageDie = [
+      { label: "10", value: 10 },
+      { label: "10", value: 10 },
+      { label: "-10", value: -10 },
+      { label: "20", value: 20 },
+      { label: "30", value: 30 },
+      { label: "0", value: 0 }
+    ];
+
+    const multiplierDie = [
+      { label: "x1", value: 1 },
+      { label: "x2", value: 2 },
+      { label: "x2", value: 2 },
+      { label: "x3", value: 3 },
+      { label: "x4", value: 4 },
+      { label: "Ø", value: 1, isNone: true }
+    ];
+
+    const actionDie = [
+      { key: "sword", label: "2x", render: swordFace, info: "2x gewürfelt." },
+      { key: "shield", label: "+10", render: shieldFace, info: "+10 gewürfelt." },
+      { key: "shield", label: "+10", render: shieldFace, info: "+10 gewürfelt." },
+      { key: "dots", label: "Ein Würfel neu würfeln", render: dottedFace, info: "Ein Würfel darf neu gewürfelt werden." },
+      { key: "stripes", label: "Zusatzwürfel gewürfelt", render: stripedFace, info: "Zusatzwürfel wird aktiviert!" },
+      { key: "reroll", label: "Neu würfeln", render: rerollFace, info: "Bonus-Neuwurf freigeschaltet." }
+    ];
+
+    const bonusDie = [
+      { label: "+10❤️", value: 10 },
+      { label: "+10❤️", value: 10 },
+      { label: "+10❤️", value: 10 },
+      { label: "+10❤️", value: 10 },
+      { label: "+10❤️", value: 10 },
+      { label: "+20❤️", value: 20 }
+    ];
+
+    const els = {
+      startBtn: document.getElementById("startBtn"),
+      rerollBtn: document.getElementById("rerollBtn"),
+      rerollDamageBtn: document.getElementById("rerollDamageBtn"),
+      rerollMultiplierBtn: document.getElementById("rerollMultiplierBtn"),
+      partyBtn: document.getElementById("partyBtn"),
+
+      cardDamage: document.getElementById("card-damage"),
+      cardMultiplier: document.getElementById("card-multiplier"),
+      cardAction: document.getElementById("card-action"),
+      cardBonus: document.getElementById("card-bonus"),
+
+      faceDamage: document.getElementById("face-damage"),
+      faceMultiplier: document.getElementById("face-multiplier"),
+      faceAction: document.getElementById("face-action"),
+      faceBonus: document.getElementById("face-bonus"),
+
+      statusDamage: document.getElementById("status-damage"),
+      statusMultiplier: document.getElementById("status-multiplier"),
+      statusAction: document.getElementById("status-action"),
+      statusBonus: document.getElementById("status-bonus"),
+
+      resultDamage: document.getElementById("result-damage"),
+      resultMultiplier: document.getElementById("result-multiplier"),
+      resultTotal: document.getElementById("result-total"),
+      resultHeal: document.getElementById("result-heal"),
+
+      tagBonus: document.getElementById("tag-bonus"),
+      partyBottle: document.getElementById("partyBottle"),
+      partyStatus: document.getElementById("partyStatus"),
+      gameDiceSection: document.getElementById("gameDiceSection"),
+      gameResultsSection: document.getElementById("gameResultsSection"),
+      gameLegendSection: document.getElementById("gameLegendSection"),
+      gameHeader: document.getElementById("gameHeader"),
+      gameControls: document.getElementById("gameControls"),
+      partyZone: document.getElementById("partyZone")
+    };
+
+    let isRolling = false;
+    let isPartyRolling = false;
+    let bottleRotation = 0;
+    let currentRound = null;
+
+    function randItem(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function delay(ms){
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function setRolling(card, state){
+      card.classList.toggle("spinning", state);
+    }
+
+    function renderTextFace(text, subtitle = ""){
+      return `
+        <div>${text}</div>
+        ${subtitle ? `<div class="small">${subtitle}</div>` : ""}
+      `;
+    }
+
+    function swordFace(){
+      return `<div class="face-icon">⚔️</div><div class="small">2x</div>`;
+    }
+
+    function shieldFace(){
+      return `<div class="face-icon">🛡️</div><div class="small">+10</div>`;
+    }
+
+    function rerollFace(){
+      return `<div class="face-icon">🔁</div><div class="small">Neu würfeln</div>`;
+    }
+
+    function dottedFace(){
+      return `
+        <div class="dotted-icon" aria-label="Würfel mit Punkten">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="small">Ein Würfel neu würfeln</div>
+      `;
+    }
+
+    function stripedFace(){
+      return `
+        <div class="flying-dots-icon" aria-label="Fliegender Punktewürfel mit 5 Punkten">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="small">Zusatzwürfel gewürfelt</div>
+      `;
+    }
+
+    function setIdleDemo(){
+      els.faceDamage.innerHTML = renderTextFace("10", "Schaden");
+      els.faceMultiplier.innerHTML = renderTextFace("x2", "Multiplikator");
+      els.faceAction.innerHTML = swordFace();
+      els.faceBonus.innerHTML = "—";
+    }
+
+    function resetResults(){
+      els.resultDamage.textContent = "—";
+      els.resultMultiplier.textContent = "—";
+      els.resultTotal.textContent = "—";
+      els.resultHeal.textContent = "—";
+      els.resultTotal.classList.remove("good", "bad");
+      els.resultDamage.classList.remove("good", "bad");
+      els.resultHeal.classList.remove("bad");
+    }
+
+    function resetBonusDisplay(){
+      els.faceBonus.textContent = "—";
+      els.tagBonus.classList.add("hidden");
+    }
+
+    function resetGame(full = false){
+      isRolling = false;
+      els.startBtn.disabled = false;
+      els.rerollBtn.disabled = true;
+      els.rerollDamageBtn.disabled = true;
+      els.rerollMultiplierBtn.disabled = true;
+      [els.cardDamage, els.cardMultiplier, els.cardAction, els.cardBonus].forEach(card => setRolling(card, false));
+      currentRound = null;
+      resetResults();
+      resetBonusDisplay();
+      els.partyZone.classList.remove('show');
+      els.gameHeader.classList.remove('party-only-hidden');
+      els.gameControls.classList.remove('party-only-hidden');
+      els.gameDiceSection.classList.remove('party-only-hidden');
+      els.gameResultsSection.classList.remove('party-only-hidden');
+      els.gameLegendSection.classList.remove('party-only-hidden');
+      els.partyStatus.textContent = 'Drücke auf „Party“, damit sich die Flasche dreht und zufällig stehen bleibt.';
+      if(full){
+        setIdleDemo();
+      }
+    }
+
+    function applyResults(damage, multiplier, action, bonus){
+      if (multiplier.isNone) {
+        currentRound = null;
+        els.resultDamage.textContent = damage.label;
+        els.resultMultiplier.textContent = "Ø";
+        els.resultTotal.textContent = "Du musst aussetzen!";
+        els.resultHeal.textContent = "—";
+
+        els.faceAction.innerHTML = "";
+        els.faceBonus.innerHTML = "";
+
+        els.rerollBtn.disabled = true;
+        els.rerollDamageBtn.disabled = true;
+        els.rerollMultiplierBtn.disabled = true;
+
+        return;
+      }
+
+      let total = damage.value * multiplier.value;
+
+      if (action.key === "sword") {
+        total = total * 2;
+      }
+
+      currentRound = { damage, multiplier, action, bonus, total };
+
+      els.resultDamage.textContent = damage.label;
+      els.resultMultiplier.textContent = multiplier.label;
+      els.resultTotal.textContent = total;
+      els.resultHeal.textContent = (action.key === "stripes" && bonus) ? `+${bonus.value}❤️` : "—";
+
+      els.resultDamage.classList.toggle("bad", damage.value < 0);
+      els.resultDamage.classList.toggle("good", damage.value > 0);
+
+      els.resultTotal.classList.toggle("bad", typeof total === "number" && total < 0);
+      els.resultTotal.classList.toggle("good", typeof total === "number" && total > 0);
+
+      els.rerollBtn.disabled = action.key !== "reroll";
+      els.rerollDamageBtn.disabled = action.key !== "dots";
+      els.rerollMultiplierBtn.disabled = action.key !== "dots";
+
+
+    }
+
+    async function spinDie(card, faceEl, options, renderer){
+      setRolling(card, true);
+      let temp;
+      const start = performance.now();
+      while (performance.now() - start < 1200) {
+        temp = randItem(options);
+        if (renderer === "text") {
+          faceEl.innerHTML = renderTextFace(temp.label);
+        } else {
+          faceEl.innerHTML = temp.render();
+        }
+        await delay(95);
+      }
+      const finalFace = randItem(options);
+      setRolling(card, false);
+
+      if (renderer === "text") {
+        faceEl.innerHTML = renderTextFace(finalFace.label);
+      } else {
+        faceEl.innerHTML = finalFace.render();
+      }
+      return finalFace;
+    }
+
+    async function spinBonusDie(){
+      setRolling(els.cardBonus, true);
+      const start = performance.now();
+      let temp;
+      while (performance.now() - start < 900) {
+        temp = randItem(bonusDie);
+        els.faceBonus.innerHTML = renderTextFace(temp.label, "Heilung");
+        await delay(90);
+      }
+      const finalFace = randItem(bonusDie);
+      setRolling(els.cardBonus, false);
+      els.faceBonus.innerHTML = renderTextFace(finalFace.label, "Heilung");
+      return finalFace;
+    }
+
+    async function rerollSelectedDie(type){
+      if (isRolling || !currentRound || currentRound.action.key !== "dots") return;
+
+      isRolling = true;
+      els.startBtn.disabled = true;
+      els.partyBtn.disabled = true;
+      els.rerollBtn.disabled = true;
+      els.rerollDamageBtn.disabled = true;
+      els.rerollMultiplierBtn.disabled = true;
+
+      let damage = currentRound.damage;
+      let multiplier = currentRound.multiplier;
+      const action = { ...currentRound.action, key: "dots-used" };
+      const bonus = currentRound.bonus;
+
+      if (type === "damage") {
+        const rerolledDamage = await spinDie(els.cardDamage, els.faceDamage, damageDie, "text");
+        damage = rerolledDamage;
+      } else if (type === "multiplier") {
+        const rerolledMultiplier = await spinDie(els.cardMultiplier, els.faceMultiplier, multiplierDie, "text");
+        multiplier = rerolledMultiplier;
+      }
+
+      applyResults(damage, multiplier, action, bonus);
+
+      els.rerollDamageBtn.disabled = true;
+      els.rerollMultiplierBtn.disabled = true;
+      isRolling = false;
+      els.startBtn.disabled = false;
+      els.partyBtn.disabled = false;
+    }
+
+    async function spinBottle(){
+      if (isPartyRolling) return;
+
+      isPartyRolling = true;
+      els.partyBtn.disabled = true;
+      els.partyStatus.textContent = "Die Flasche dreht sich …";
+
+      const partyZone = document.querySelector(".party-zone");
+      partyZone.classList.add("show");
+      els.gameDiceSection.classList.add("is-hidden");
+      els.gameResultsSection.classList.add("is-hidden");
+      els.gameLegendSection.classList.add("is-hidden");
+
+      els.partyBottle.classList.remove("spinning");
+      els.partyBottle.style.transform = "rotate(0deg)";
+      void els.partyBottle.offsetWidth;
+      els.partyBottle.classList.add("spinning");
+
+      await delay(1800);
+
+      const finalAngle = Math.floor(Math.random() * 360);
+      els.partyBottle.classList.remove("spinning");
+      els.partyBottle.style.transform = `rotate(${finalAngle}deg)`;
+      els.partyStatus.textContent = `Die Flasche ist bei ${finalAngle}° stehen geblieben.`;
+
+      await delay(1800);
+
+      partyZone.classList.remove("show");
+      els.gameDiceSection.classList.remove("is-hidden");
+      els.gameResultsSection.classList.remove("is-hidden");
+      els.gameLegendSection.classList.remove("is-hidden");
+      els.partyStatus.textContent = "Drücke auf „Party“, damit sich die Flasche dreht und zufällig stehen bleibt.";
+
+      isPartyRolling = false;
+      els.partyBtn.disabled = false;
+    }
+
+    async function playRound(isBonusReroll = false){
+      if (isRolling) return;
+      isRolling = true;
+
+      els.startBtn.disabled = true;
+      els.rerollBtn.disabled = true;
+      resetResults();
+      resetBonusDisplay();
+
+      if (isBonusReroll) {
+      } else {
+      }
+
+      const damage = await spinDie(els.cardDamage, els.faceDamage, damageDie, "text");
+      await delay(120);
+      const multiplier = await spinDie(els.cardMultiplier, els.faceMultiplier, multiplierDie, "text");
+      await delay(120);
+      const action = await spinDie(els.cardAction, els.faceAction, actionDie, "symbol");
+
+      let bonus = null;
+      if (action.key === "stripes") {
+        bonus = await spinBonusDie();
+      } else {
+        els.faceBonus.textContent = "—";
+      }
+
+      applyResults(damage, multiplier, action, bonus);
+
+      isRolling = false;
+      els.startBtn.disabled = false;
+    }
+
+    function bindPress(el, handler){
+      if (!el) return;
+      el.addEventListener("click", handler);
+      el.addEventListener("touchend", (ev) => {
+        ev.preventDefault();
+        handler();
+      }, { passive: false });
+    }
+
+    bindPress(els.startBtn, () => playRound(false));
+    bindPress(els.rerollBtn, () => playRound(true));
+    bindPress(els.rerollDamageBtn, () => rerollSelectedDie("damage"));
+    bindPress(els.rerollMultiplierBtn, () => rerollSelectedDie("multiplier"));
+    bindPress(els.partyBtn, () => spinBottle());
+
+    setIdleDemo();
+    resetGame(false);
+  </script>
+</body>
+</html>
